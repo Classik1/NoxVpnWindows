@@ -279,7 +279,19 @@ internal static class Program
             !ReleaseUpdater.IsNewer("v0.3.0", new Version(0, 3, 0, 0), out _),
             "Windows update versions are stable and compared numerically");
         var old = JsonSerializer.Deserialize<UserSettings>("{\"Mtu\":1500}")!;
-        Check(old.AutomaticUpdates && old.ExcludedApps is null, "old settings migrate without exclusions");
+        Check(old.AutomaticUpdates && old.ExcludedApps is null &&
+            old.UpdateRepository == UserSettings.DefaultUpdateRepository,
+            "old settings get the Windows update repository");
+        var legacyStore = new MemoryStore(Fixture() with
+        {
+            Settings = new UserSettings(UpdateRepository: UserSettings.LegacyAndroidRepository)
+        });
+        var legacyModel = new MainViewModel(new FakeDirectory(), legacyStore, new FakeEngine(), new FakePlatform());
+        await legacyModel.InitializeAsync();
+        Check(legacyModel.UpdateRepository == UserSettings.DefaultUpdateRepository &&
+            legacyStore.State.Settings.UpdateRepository == UserSettings.DefaultUpdateRepository,
+            "saved Android repository is migrated and persisted");
+        await legacyModel.DisposeAsync();
         var paths = SplitTunnel.Normalize([@"C:\Apps\Browser.exe", @"c:\apps\browser.EXE", ""]);
         Check(paths.Length == 1, "split paths deduplicated case-insensitively");
         foreach (var invalid in new[] { "browser.exe", @"\\host\app.exe", @"C:\Apps\a.exe:stream.exe", @"C:\Apps\*.exe" })

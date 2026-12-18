@@ -45,7 +45,7 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
     private int mtu = 1500;
     private bool fallback = true;
     private CorePreference preferredCore;
-    private string excludedAppsText = "", updateRepository = "Classik1/NoxVpnWindows";
+    private string excludedAppsText = "", updateRepository = UserSettings.DefaultUpdateRepository;
     private bool automaticUpdates = true;
     public event Action? Navigating;
     public event Action? Navigated;
@@ -193,6 +193,13 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
         try
         {
             saved = await store.LoadAsync(lifetime.Token);
+            if (string.IsNullOrWhiteSpace(saved.Settings.UpdateRepository) ||
+                string.Equals(saved.Settings.UpdateRepository, UserSettings.LegacyAndroidRepository,
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                var migrated = saved.Settings with { UpdateRepository = UserSettings.DefaultUpdateRepository };
+                await CommitAsync(s => s with { Settings = migrated }, lifetime.Token);
+            }
             Nickname = saved.Session?.Nickname ?? "";
             Endpoint = saved.Session?.Endpoint ?? Endpoint;
             Mtu = saved.Settings.Mtu; Dns = saved.Settings.Dns; Fallback = saved.Settings.AutomaticFallback;

@@ -18,7 +18,11 @@ public sealed record DirectorySession(string Endpoint, string Nickname, string D
 public sealed record UserSettings(ThemeMode Theme = ThemeMode.Dark, bool AutomaticFallback = true,
     int Mtu = 1500, string Dns = "1.1.1.1", CorePreference Core = CorePreference.Auto,
     string[]? ExcludedApps = null, bool AutomaticUpdates = true,
-    string UpdateRepository = "Classik1/NoxVpnWindows");
+    string UpdateRepository = UserSettings.DefaultUpdateRepository)
+{
+    public const string DefaultUpdateRepository = "Classik1/NoxVpnWindows";
+    public const string LegacyAndroidRepository = "Classik1/AndroidNoxVpn";
+}
 public sealed record SavedState(DirectorySession? Session, IReadOnlyList<ServerProfile> LocalProfiles,
     string? SelectedId, UserSettings Settings)
 {
