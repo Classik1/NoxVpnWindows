@@ -25,7 +25,6 @@ public partial class MainWindow : Window
     private string releaseRepository = "";
     private bool updating;
     private bool layoutQueued;
-    private Page lastPage;
     private bool? compactLayout;
     public MainWindow(MainViewModel model, bool animations = true)
     {
@@ -35,6 +34,7 @@ public partial class MainWindow : Window
         Motion.SetEnabled(this, animations && SystemParameters.ClientAreaAnimation);
         Motion.SetActive(this, false);
         model.Navigated += AnimatePage;
+        model.Navigating += PrepareNavigation;
         model.ThemeChanged += mode => ThemeManager.Apply(mode);
         Closing += WindowClosing;
         SourceInitialized += (_, _) => MaxHeight = SystemParameters.WorkArea.Height;
@@ -59,6 +59,7 @@ public partial class MainWindow : Window
             updateLifetime.Cancel(); updater.Dispose();
             SystemParameters.StaticPropertyChanged -= SystemSettingsChanged;
             model.Navigated -= AnimatePage;
+            model.Navigating -= PrepareNavigation;
             tray?.Dispose(); tray = null;
         };
     }
@@ -173,25 +174,43 @@ public partial class MainWindow : Window
         var columns = Math.Max(1, (int)(available / 300));
         var width = Math.Round(Math.Max(250, (available - columns * 14) / columns), 1);
         if (Math.Abs((double)Resources["ServerCardWidth"] - width) > .5) Resources["ServerCardWidth"] = width;
+        AlignNavigation(false);
+    }
+    private void PrepareNavigation()
+    {
+        foreach (var combo in VisualChildren<System.Windows.Controls.ComboBox>(PageHost)) combo.IsDropDownOpen = false;
+        if (Keyboard.FocusedElement is DependencyObject focused && PageHost.IsAncestorOf(focused))
+            Keyboard.ClearFocus();
+    }
+    private static IEnumerable<T> VisualChildren<T>(DependencyObject root) where T : DependencyObject
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is T value) yield return value;
+            foreach (var descendant in VisualChildren<T>(child)) yield return descendant;
+        }
+    }
+    private void AlignNavigation(bool animate)
+    {
+        var button = VisualChildren<System.Windows.Controls.Button>(NavigationHost)
+            .FirstOrDefault(b => b.CommandParameter?.ToString() == model.CurrentPage.ToString());
+        if (button is null || button.ActualHeight <= 0) return;
+        var y = button.TranslatePoint(new Point(), NavigationHost).Y;
+        NavIndicator.Height = button.ActualHeight;
+        Motion.To(NavPosition, TranslateTransform.YProperty, y, 180, animate);
     }
     private void AnimatePage()
     {
-        var target = (int)model.CurrentPage * 60d;
-        var direction = model.CurrentPage >= lastPage ? 1 : -1;
-        lastPage = model.CurrentPage;
         // No synchronous bitmap capture, stale page overlay or queued dispatcher callbacks.
         // SnapshotAndReplace makes rapid navigation replace, rather than accumulate, clocks.
         var animate = animations && Motion.Allowed(this);
-        Motion.To(NavPosition, TranslateTransform.YProperty, target, 260, animate);
+        AlignNavigation(animate);
         PageHost.BeginAnimation(OpacityProperty, null); PageHost.Opacity = 1;
-        var previousOffset = PageOffset.X;
         PageOffset.BeginAnimation(TranslateTransform.XProperty, null); PageOffset.X = 0;
         if (!animate) return;
-        PageOffset.BeginAnimation(TranslateTransform.XProperty,
-            new DoubleAnimation(Math.Clamp(previousOffset + direction * 18, -24, 24), 0, TimeSpan.FromMilliseconds(240))
-            { FillBehavior = FillBehavior.Stop, EasingFunction = new QuarticEase { EasingMode = EasingMode.EaseOut } });
         PageHost.BeginAnimation(OpacityProperty,
-            new DoubleAnimation(.94, 1, TimeSpan.FromMilliseconds(170)) { FillBehavior = FillBehavior.Stop });
+            new DoubleAnimation(.97, 1, TimeSpan.FromMilliseconds(120)) { FillBehavior = FillBehavior.Stop });
     }
     private async void WindowClosing(object? sender, CancelEventArgs e)
     {

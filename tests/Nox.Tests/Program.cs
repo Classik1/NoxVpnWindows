@@ -939,14 +939,22 @@ internal static class Program
         Check(true, "navigation clocks settle to opaque unshifted page");
         PumpFor(TimeSpan.FromMilliseconds(350));
         var indicator = (TranslateTransform)window.FindName("NavPosition");
-        Check(Math.Abs(indicator.Y - 180) < .001, "navigation indicator stays on selected tab after all clocks expire");
+        double ExpectedTabY(Nox.Desktop.Presentation.Page page)
+        {
+            var host = (FrameworkElement)window.FindName("NavigationHost");
+            var button = Descendants(host).OfType<Button>().Single(b => b.CommandParameter?.ToString() == page.ToString());
+            Check(Math.Abs(((Border)window.FindName("NavIndicator")).ActualHeight - button.ActualHeight) < 1,
+                "indicator height matches actual navigation button");
+            return button.TranslatePoint(new Point(), host).Y;
+        }
+        Check(Math.Abs(indicator.Y - ExpectedTabY(model.CurrentPage)) < .001, "navigation indicator stays on selected tab after all clocks expire");
         foreach (var destination in new[] { Nox.Desktop.Presentation.Page.Connection,
             Nox.Desktop.Presentation.Page.Servers, Nox.Desktop.Presentation.Page.Settings,
             Nox.Desktop.Presentation.Page.Profile })
         {
             model.Navigate(destination);
             PumpFor(TimeSpan.FromMilliseconds(350));
-            Check(Math.Abs(indicator.Y - (int)destination * 60) < .001,
+            Check(Math.Abs(indicator.Y - ExpectedTabY(destination)) < .001,
                 "selected tab remains stable: " + destination);
         }
         model.Navigate(Nox.Desktop.Presentation.Page.Settings); PumpFor(TimeSpan.FromMilliseconds(350));
@@ -958,6 +966,13 @@ internal static class Program
         model.Navigate(Nox.Desktop.Presentation.Page.Settings); PumpFor(TimeSpan.FromMilliseconds(350));
         Check(Math.Abs(settingsScroll.VerticalOffset - rememberedOffset) < 1,
             "real settings page preserves scroll after tab round trip and transition completion");
+        var combo = Descendants(settingsScroll).OfType<ComboBox>().First();
+        combo.Focus(); combo.IsDropDownOpen = true; PumpBindings();
+        model.Navigate(Nox.Desktop.Presentation.Page.Profile); PumpFor(TimeSpan.FromMilliseconds(250));
+        Check(!combo.IsDropDownOpen && !combo.IsKeyboardFocusWithin,
+            "leaving settings closes dropdown and clears focus on hidden controls");
+        Check(Math.Abs(((TranslateTransform)pages.RenderTransform).X) < .001,
+            "settings and profile do not slide under pointer while switching");
         Console.WriteLine($"INFO 160 rapid navigation changes: {clock.ElapsedMilliseconds} ms including animation settlement");
         model.DisposeAsync().AsTask().GetAwaiter().GetResult();
         window.ExitApplication();

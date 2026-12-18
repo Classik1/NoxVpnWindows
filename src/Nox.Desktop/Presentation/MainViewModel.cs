@@ -39,6 +39,7 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
     private string search = "", notice = "", nickname = "", endpoint = "https://noxvpnapi.duckdns.org";
     private bool loading = true, directoryBusy;
     private bool disposed;
+    private long navigationRevision;
     private bool presentationActive = true;
     private string dns = "1.1.1.1";
     private int mtu = 1500;
@@ -208,7 +209,9 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
     }
     public void Navigate(Page target)
     {
+        if (!Enum.IsDefined(target)) return;
         if (page == target) return;
+        navigationRevision++;
         selection?.Cancel();
         Navigating?.Invoke();
         page = target; Raise(nameof(CurrentPage));
@@ -274,12 +277,14 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
     }
     private async Task OpenProfileAsync(object? _)
     {
+        var requestedAt = navigationRevision;
         DirectoryBusy = true; Notice = "";
         try
         {
             var session = await directory.OpenAsync(Endpoint, Nickname, lifetime.Token);
             await CommitAsync(s => s with { Session = session, SelectedId = session.Servers.FirstOrDefault()?.Id ?? s.SelectedId }, lifetime.Token);
-            RebuildServers(); Navigate(Page.Servers);
+            RebuildServers();
+            if (navigationRevision == requestedAt) Navigate(Page.Servers);
         }
         finally { DirectoryBusy = false; }
     }
