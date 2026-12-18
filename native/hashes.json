@@ -1,0 +1,14 @@
+{
+  "xray": "26.11.9",
+  "singBox": "1.14.9",
+  "wintun": "0.14.1",
+  "files": {
+    "xray.exe": "1ca7a2cf61ba2c5d20b21a80d405b57933939751081cb289f07bd8ddf7cc3185",
+    "sing-box.exe": "3b05bed4dcbfcaf2cea3de786486d8bcc0354582b104a31db67c3a7c27ff9b2c",
+    "wintun.dll": "e5da8447dc2c320edc0fc52fa01885c103de8c118481f683643cacc3220dafce",
+    "libcronet.dll": "605af9efeb8daeab3926f6c3f34e0f075edf31645e2952be2e2a5dca13a97fc2",
+    "hiddify-core.dll": "f3cd1c6c6d5de4d8983ed9424dc745a5b8251128567f3b71a5f693d9641d87d6",
+    "HiddifyCore.exe": "a4c4993469f7a7a2359a168c50ed852cabd982d4169dd42d991a74635713a629"
+  },
+  "hiddify": "6.0.0"
+}

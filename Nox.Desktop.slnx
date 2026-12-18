@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="src/Nox.Domain/Nox.Domain.csproj" />
+  <Project Path="src/Nox.Infrastructure/Nox.Infrastructure.csproj" />
+  <Project Path="src/Nox.Desktop/Nox.Desktop.csproj" />
+  <Project Path="tests/Nox.Tests/Nox.Tests.csproj" />
+</Solution>

@@ -1,0 +1,13 @@
+**/bin/
+**/obj/
+.vs/
+.idea/
+artifacts/
+native/win-x64/
+*.user
+*.log
+.env
+*.pfx
+*.p12
+*.key
+**/__pycache__/

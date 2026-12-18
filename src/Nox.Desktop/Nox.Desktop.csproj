@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>NoxVpn</AssemblyName>
+    <RootNamespace>Nox.Desktop</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets/Nox.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Nox.Tests"/>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <ProjectReference Include="../Nox.Domain/Nox.Domain.csproj" />
+    <ProjectReference Include="../Nox.Infrastructure/Nox.Infrastructure.csproj" />
+    <Resource Include="Assets/Fonts/*.ttf" />
+    <Resource Include="Assets/Nox.ico" />
+    <Content Include="Assets/Licenses/*" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../native/win-x64/**/*" Link="native/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,275 @@
+<Window x:Class="Nox.Desktop.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+ xmlns:c="clr-namespace:Nox.Desktop.Controls" xmlns:p="clr-namespace:Nox.Desktop.Presentation"
+ Title="NOX VPN" Icon="Assets/Nox.ico" Width="1240" Height="820" MinWidth="900" MinHeight="600" WindowStartupLocation="CenterScreen"
+ WindowStyle="None" ResizeMode="CanResize" Background="{DynamicResource BackgroundBrush}" Foreground="{DynamicResource TextBrush}"
+ FontFamily="{StaticResource NoxFont}">
+ <shell:WindowChrome.WindowChrome><shell:WindowChrome CaptionHeight="40" ResizeBorderThickness="6" CornerRadius="0" GlassFrameThickness="0"/></shell:WindowChrome.WindowChrome>
+ <Grid Background="{DynamicResource BackgroundBrush}">
+  <Grid.RowDefinitions><RowDefinition Height="40"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+  <Grid Grid.Row="0" Background="{DynamicResource BackgroundBrush}" MouseLeftButtonDown="TitleMouseDown">
+   <TextBlock Text="NOX VPN / WINDOWS" Style="{StaticResource Mono}" Margin="24,0" VerticalAlignment="Center"/>
+   <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+    <Button Content="—" Width="46" MinHeight="38" Padding="0" Style="{StaticResource Quiet}" Click="MinimizeClick" AutomationProperties.Name="Свернуть"/>
+    <Button Content="□" Width="46" MinHeight="38" Padding="0" Style="{StaticResource Quiet}" Click="MaximizeClick" AutomationProperties.Name="Развернуть"/>
+    <Button Content="×" Width="46" MinHeight="38" Padding="0" FontSize="20" Style="{StaticResource Quiet}" Click="CloseClick" AutomationProperties.Name="Закрыть"/>
+   </StackPanel>
+  </Grid>
+  <Grid Grid.Row="1">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="206"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+   <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,1,0">
+    <Grid Margin="18,22,18,18">
+     <Grid.RowDefinitions><RowDefinition Height="110"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+     <StackPanel Margin="10,0">
+      <StackPanel Orientation="Horizontal">
+       <TextBlock Text="NOX" FontWeight="ExtraBold" FontStyle="Italic" FontSize="48" Margin="0,0,9,0"/>
+       <TextBlock Text="///" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,8,0,0"/>
+      </StackPanel>
+      <TextBlock Text="VPN / DESKTOP" Style="{StaticResource Mono}" Margin="3,7,0,0"/>
+     </StackPanel>
+     <Grid Grid.Row="1" VerticalAlignment="Top">
+      <Border x:Name="NavIndicator" Height="52" VerticalAlignment="Top" Margin="0,4,0,0" Background="{DynamicResource SoftBrush}" CornerRadius="4">
+       <Border.RenderTransform><TranslateTransform x:Name="NavPosition"/></Border.RenderTransform>
+       <Border BorderBrush="{DynamicResource AccentBrush}" BorderThickness="3,0,0,0"/>
+      </Border>
+      <StackPanel>
+       <Button AutomationProperties.AutomationId="ConnectionTab" Style="{StaticResource Nav}" Command="{Binding NavigateCommand}" CommandParameter="Connection"><StackPanel Orientation="Horizontal"><TextBlock Text="01" Style="{StaticResource Mono}" Width="28"/><TextBlock Text="Соединение"/></StackPanel></Button>
+       <Button AutomationProperties.AutomationId="ServersTab" Style="{StaticResource Nav}" Command="{Binding NavigateCommand}" CommandParameter="Servers"><StackPanel Orientation="Horizontal"><TextBlock Text="02" Style="{StaticResource Mono}" Width="28"/><TextBlock Text="Серверы"/></StackPanel></Button>
+       <Button AutomationProperties.AutomationId="SettingsTab" Style="{StaticResource Nav}" Command="{Binding NavigateCommand}" CommandParameter="Settings"><StackPanel Orientation="Horizontal"><TextBlock Text="03" Style="{StaticResource Mono}" Width="28"/><TextBlock Text="Настройки"/></StackPanel></Button>
+       <Button AutomationProperties.AutomationId="ProfileTab" Style="{StaticResource Nav}" Command="{Binding NavigateCommand}" CommandParameter="Profile"><StackPanel Orientation="Horizontal"><TextBlock Text="04" Style="{StaticResource Mono}" Width="28"/><TextBlock Text="Профиль"/></StackPanel></Button>
+      </StackPanel>
+     </Grid>
+     <StackPanel Grid.Row="2">
+      <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,0,0,18"/>
+      <Button Command="{Binding NavigateCommand}" CommandParameter="Profile" Style="{StaticResource Quiet}" Padding="8,8">
+       <StackPanel>
+        <TextBlock Text="{Binding Account}" FontSize="12" TextTrimming="CharacterEllipsis" MaxWidth="154" TextWrapping="NoWrap"/>
+        <TextBlock Text="{Binding DisplayName}" Style="{StaticResource Mono}" FontSize="9" MaxWidth="154" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" Margin="0,7,0,0"/>
+       </StackPanel>
+      </Button>
+      <Grid Margin="8,20,0,0">
+        <TextBlock Text="{Binding AppVersion}" Style="{StaticResource Mono}" FontSize="9" VerticalAlignment="Center"/>
+       <Button Content="Выход" AutomationProperties.AutomationId="ExitApplication" Style="{StaticResource Quiet}"
+        HorizontalAlignment="Right" FontSize="10" MinHeight="26" Padding="4,5" Click="ExitClick"
+        ToolTip="Отключить VPN и полностью завершить NOX"/>
+      </Grid>
+     </StackPanel>
+    </Grid>
+   </Border>
+   <Grid Grid.Column="1" Margin="32,20,32,24">
+    <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <Grid>
+     <Grid x:Name="PageHost">
+      <Grid.RenderTransform><TranslateTransform x:Name="PageOffset"/></Grid.RenderTransform>
+      <!-- CONNECTION: real state, no synthetic metrics or geographic activity -->
+       <c:SmoothScrollViewer Style="{StaticResource {x:Type ScrollViewer}}" Visibility="{Binding CurrentPage, Converter={StaticResource PageVisibility}, ConverterParameter=Connection}">
+       <StackPanel>
+        <Grid Margin="0,0,0,18">
+          <StackPanel><c:MotionTextBlock Text="{Binding Status}" Style="{StaticResource Heading}"/><TextBlock Text="{Binding DisplayName}" Foreground="{DynamicResource MutedBrush}" FontSize="12"/></StackPanel>
+         <Ellipse Width="8" Height="8" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,15,4,0">
+          <Ellipse.Style><Style TargetType="Ellipse"><Setter Property="Fill" Value="{DynamicResource MutedBrush}"/>
+           <Style.Triggers><DataTrigger Binding="{Binding Connected}" Value="True"><Setter Property="Fill" Value="{DynamicResource PositiveBrush}"/></DataTrigger></Style.Triggers>
+          </Style></Ellipse.Style>
+         </Ellipse>
+        </Grid>
+        <Grid>
+         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition x:Name="ConnectionGap" Width="26"/><ColumnDefinition x:Name="DetailsColumn" Width="232"/></Grid.ColumnDefinitions>
+         <StackPanel>
+          <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="4" Padding="12,8">
+           <c:RouteTrace Height="98" Phase="{Binding Phase}" Core="{Binding Engine}" Endpoint="{Binding SelectedCountry}"
+            Accent="{DynamicResource PositiveBrush}" Muted="{DynamicResource MutedBrush}"/>
+          </Border>
+          <c:ConnectPlate Height="244" Margin="-3,12,-3,2" Phase="{Binding Phase}" Label="{Binding PrimaryLabel}" ProxyMode="{Binding IsProxyMode}"
+           Command="{Binding PrimaryCommand}" Accent="{DynamicResource AccentBrush}" Positive="{DynamicResource PositiveBrush}"
+           Ink="{DynamicResource OnAccentBrush}" PositiveInk="{DynamicResource OnPositiveBrush}"
+           BaseInk="{DynamicResource TextBrush}" FontFamily="{StaticResource NoxFont}"/>
+          <TextBlock Text="ВЫБРАННЫЙ СЕРВЕР" Style="{StaticResource Section}"/>
+          <Button Command="{Binding NavigateCommand}" CommandParameter="Servers" HorizontalContentAlignment="Stretch" Padding="18,16">
+           <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="54"/><ColumnDefinition Width="*"/><ColumnDefinition Width="20"/></Grid.ColumnDefinitions>
+            <Border Background="{DynamicResource SoftBrush}" CornerRadius="3" Padding="0,13">
+             <TextBlock Text="{Binding SelectedCountry}" FontFamily="Consolas" FontSize="19" HorizontalAlignment="Center"/>
+            </Border>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="16,0">
+             <TextBlock Text="{Binding SelectedName}" FontSize="17" FontWeight="Bold"/>
+             <TextBlock Text="{Binding SelectedDetail}" Style="{StaticResource Mono}" Margin="0,7,0,0"/>
+            </StackPanel><TextBlock Grid.Column="2" Text="↗" FontSize="20" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center"/>
+           </Grid>
+          </Button>
+          <Button Content="＋  Импортировать из буфера" Command="{Binding ImportCommand}" Style="{StaticResource Quiet}" HorizontalContentAlignment="Left" Margin="0,10,0,0" Padding="4,12"/>
+         </StackPanel>
+         <StackPanel x:Name="ConnectionDetails" Grid.Column="2">
+          <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="4" Padding="20,22">
+           <StackPanel>
+            <TextBlock Text="ВРЕМЯ СЕАНСА" Style="{StaticResource Mono}"/>
+            <TextBlock Text="{Binding SessionTime}" FontFamily="Consolas" FontSize="28" Margin="0,14,0,23"/>
+            <Border Height="1" Background="{DynamicResource LineBrush}"/>
+            <TextBlock Text="ЯДРО" Style="{StaticResource Mono}" Margin="0,22,0,10"/>
+             <c:MotionTextBlock Text="{Binding Engine}" FontSize="26" FontWeight="Bold"/>
+            <TextBlock Text="{Binding ConnectionDetail}" FontSize="11" Foreground="{DynamicResource MutedBrush}" LineHeight="17" Margin="0,10,0,0"/>
+           </StackPanel>
+          </Border>
+          <TextBlock Text="ПАРАМЕТРЫ" Style="{StaticResource Section}"/>
+          <Border Background="{DynamicResource SurfaceBrush}" Padding="18,20" CornerRadius="4">
+           <StackPanel>
+            <Grid><TextBlock Text="Режим" Foreground="{DynamicResource MutedBrush}" FontSize="12"/><TextBlock Text="{Binding ModeLabel}" HorizontalAlignment="Right" FontFamily="Consolas" FontSize="12"/></Grid>
+            <Grid Margin="0,19,0,0"><TextBlock Text="DNS" Foreground="{DynamicResource MutedBrush}" FontSize="12"/><TextBlock Text="{Binding AppliedDns}" HorizontalAlignment="Right" FontFamily="Consolas" FontSize="12"/></Grid>
+            <Grid Margin="0,19,0,0"><TextBlock Text="MTU" Foreground="{DynamicResource MutedBrush}" FontSize="12"/><TextBlock Text="{Binding AppliedMtu}" HorizontalAlignment="Right" FontFamily="Consolas" FontSize="12"/></Grid>
+           </StackPanel>
+          </Border>
+          <TextBlock Text="{Binding EngineOrder}" FontSize="14" FontWeight="SemiBold" Margin="2,24,0,8"/>
+          <TextBlock Text="Резерв запускается только после остановки основного ядра." FontSize="11" Foreground="{DynamicResource MutedBrush}" LineHeight="17" Margin="2,0"/>
+         </StackPanel>
+        </Grid>
+       </StackPanel>
+       </c:SmoothScrollViewer>
+       <!-- SERVER DIRECTORY -->
+      <Grid Visibility="{Binding CurrentPage, Converter={StaticResource PageVisibility}, ConverterParameter=Servers}">
+       <Grid.RowDefinitions><RowDefinition Height="80"/><RowDefinition Height="64"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+       <Grid><TextBlock Text="Серверы" Style="{StaticResource Heading}"/>
+        <TextBlock Text="{Binding Count}" FontFamily="Consolas" FontSize="54" Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Right"/>
+       </Grid>
+       <Grid Grid.Row="1" Margin="0,0,0,18"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="12"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <Grid>
+         <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Поиск сервера" ToolTip="Название, страна или локация"/>
+         <TextBlock Text="Поиск: страна, сервер или локация" IsHitTestVisible="False" Margin="14,0" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource MutedBrush}">
+          <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Search}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+         </TextBlock>
+        </Grid>
+        <Button Grid.Column="2" Content="Обновить" Command="{Binding RefreshCommand}"/>
+         <Button Grid.Column="4" Content="＋ Импорт" Command="{Binding ImportCommand}" Style="{StaticResource Primary}"/>
+       </Grid>
+        <c:SmoothScrollViewer Grid.Row="2" Style="{StaticResource {x:Type ScrollViewer}}">
+        <ItemsControl ItemsSource="{Binding FilteredServers}">
+         <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+         <ItemsControl.ItemTemplate><DataTemplate DataType="{x:Type p:ServerRow}">
+          <Button Width="{DynamicResource ServerCardWidth}" MinHeight="150" Margin="0,0,14,14" Padding="20,18"
+           Command="{Binding DataContext.SelectServerCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
+           Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=Window}}" HorizontalContentAlignment="Stretch">
+           <Button.ContextMenu><ContextMenu DataContext="{Binding PlacementTarget, RelativeSource={RelativeSource Self}}" Background="{DynamicResource SurfaceBrush}" Foreground="{DynamicResource TextBrush}">
+            <MenuItem Header="Удалить локальный конфиг" Command="{Binding Tag.RemoveCommand}" CommandParameter="{Binding DataContext}" IsEnabled="{Binding DataContext.CanRemove}"/>
+           </ContextMenu></Button.ContextMenu>
+           <Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+             <Style.Triggers><DataTrigger Binding="{Binding Selected}" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/><Setter Property="Background" Value="{DynamicResource SoftBrush}"/></DataTrigger></Style.Triggers>
+           </Style></Button.Style>
+           <Grid><Grid.RowDefinitions><RowDefinition Height="22"/><RowDefinition Height="*"/><RowDefinition Height="25"/></Grid.RowDefinitions>
+             <Grid><TextBlock Text="{Binding Source}" Style="{StaticResource Mono}" FontSize="9"/><TextBlock Text="✓" HorizontalAlignment="Right" Foreground="{DynamicResource AccentBrush}" Visibility="{Binding Selected, Converter={StaticResource BoolVisibility}}"/></Grid>
+            <Grid Grid.Row="1" Margin="0,10,0,10"><Grid.ColumnDefinitions><ColumnDefinition Width="70"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+             <TextBlock Text="{Binding Country}" FontFamily="Consolas" FontSize="38" VerticalAlignment="Center"/>
+             <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Name}" FontSize="17" FontWeight="Bold" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+              <TextBlock Text="{Binding Detail}" Style="{StaticResource Mono}" FontSize="10" Margin="0,7,0,0"/></StackPanel>
+            </Grid>
+            <Border Grid.Row="2" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="0,8,0,0">
+             <Grid><TextBlock Text="{Binding Protocol}" Style="{StaticResource Mono}" FontSize="9"/>
+              <TextBlock Text="Выбираем…" Style="{StaticResource Mono}" HorizontalAlignment="Right" Visibility="{Binding Pending, Converter={StaticResource BoolVisibility}}"/>
+             </Grid>
+            </Border>
+           </Grid>
+          </Button>
+         </DataTemplate></ItemsControl.ItemTemplate>
+        </ItemsControl>
+        </c:SmoothScrollViewer>
+       </Grid>
+      <!-- SETTINGS -->
+       <c:SmoothScrollViewer Style="{StaticResource {x:Type ScrollViewer}}" Visibility="{Binding CurrentPage, Converter={StaticResource PageVisibility}, ConverterParameter=Settings}">
+       <StackPanel>
+        <TextBlock Text="Настройки" Style="{StaticResource Heading}"/>
+        <TextBlock Text="ОФОРМЛЕНИЕ" Style="{StaticResource Section}"/>
+        <UniformGrid x:Name="ThemeChoices" Columns="4" Margin="0,0,-12,0">
+          <Button Style="{StaticResource ThemeChoice}" Command="{Binding ThemeCommand}" CommandParameter="System" Margin="0,0,12,0" Height="112"><StackPanel><Grid Width="106" Height="30"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions><Border Background="#EAECE5"/><Border Grid.Column="1" Background="#101416"/><Border Grid.Column="2" Background="#FF6544"/></Grid><TextBlock Text="Системная" HorizontalAlignment="Center" Margin="0,12,0,0" FontSize="12"/></StackPanel></Button>
+          <Button Style="{StaticResource ThemeChoice}" Command="{Binding ThemeCommand}" CommandParameter="Light" Margin="0,0,12,0" Height="112"><StackPanel><Grid Width="106" Height="30"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions><Border Background="#EAECE5"/><Border Grid.Column="1" Background="#1B211F"/><Border Grid.Column="2" Background="#FF6544"/></Grid><TextBlock Text="Светлая" HorizontalAlignment="Center" Margin="0,12,0,0" FontSize="12"/></StackPanel></Button>
+          <Button Style="{StaticResource ThemeChoice}" Command="{Binding ThemeCommand}" CommandParameter="Dark" Margin="0,0,12,0" Height="112"><StackPanel><Grid Width="106" Height="30"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions><Border Background="#101416"/><Border Grid.Column="1" Background="#F5F2EB"/><Border Grid.Column="2" Background="#FF896C"/></Grid><TextBlock Text="Тёмная" HorizontalAlignment="Center" Margin="0,12,0,0" FontSize="12"/></StackPanel></Button>
+          <Button Style="{StaticResource ThemeChoice}" Command="{Binding ThemeCommand}" CommandParameter="Midnight" Margin="0,0,12,0" Height="112"><StackPanel><Grid Width="106" Height="30"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions><Border Background="#0D1021"/><Border Grid.Column="1" Background="#F0EEFF"/><Border Grid.Column="2" Background="#A9BBFF"/></Grid><TextBlock Text="Полночь" HorizontalAlignment="Center" Margin="0,12,0,0" FontSize="12"/></StackPanel></Button>
+        </UniformGrid>
+        <TextBlock Text="ТУННЕЛЬ" Style="{StaticResource Section}"/>
+        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="4" Padding="24">
+         <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="28"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+          <StackPanel>
+           <TextBlock Text="ЯДРО" Style="{StaticResource Mono}"/>
+           <ComboBox ItemsSource="{Binding CoreOptions}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding PreferredCore}"/>
+           <CheckBox Content="Автоматический резерв" IsChecked="{Binding Fallback}" Margin="0,12,0,0"/>
+           <TextBlock Text="Авто: Hiddify первым. Несовместимые резервные ядра пропускаются. Изменения — при следующем подключении." FontSize="12" Foreground="{DynamicResource MutedBrush}" Margin="0,10,0,16"/>
+           <Button Content="Сохранить параметры" Command="{Binding SaveSettingsCommand}" Style="{StaticResource Primary}" HorizontalAlignment="Left"/>
+          </StackPanel>
+          <StackPanel Grid.Column="2"><TextBlock Text="DNS" Style="{StaticResource Mono}"/><ComboBox ItemsSource="{Binding DnsOptions}" SelectedItem="{Binding Dns}"/>
+           <TextBlock Text="MTU (только TUN)" Style="{StaticResource Mono}"/><ComboBox ItemsSource="{Binding MtuOptions}" SelectedItem="{Binding Mtu}" IsEnabled="{Binding IsTunMode}"/>
+          </StackPanel>
+         </Grid>
+        </Border>
+         <TextBlock Text="ПРИЛОЖЕНИЯ ВНЕ VPN" Style="{StaticResource Section}"/>
+         <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="4" Padding="22">
+          <StackPanel>
+           <TextBlock Text="Полные пути к EXE, по одному на строку. Эти приложения идут напрямую. Применяется после сохранения и переподключения; только в режиме TUN. Дочерние EXE нужно добавлять отдельно."
+                      TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,12"/>
+           <TextBox Text="{Binding ExcludedAppsText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" MinHeight="90" MaxHeight="220"
+                    VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Исключения VPN"/>
+           <Button Content="Выбрать EXE…" Command="{Binding BrowseExcludedCommand}" HorizontalAlignment="Left" Margin="0,12,0,0"/>
+          </StackPanel>
+         </Border>
+         <TextBlock Text="ОБНОВЛЕНИЯ" Style="{StaticResource Section}"/>
+         <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="4" Padding="22">
+          <StackPanel>
+           <CheckBox Content="Проверять новые версии при запуске" IsChecked="{Binding AutomaticUpdates}"/>
+           <TextBlock Text="GitHub-репозиторий (owner/repo)" Margin="0,12,0,8"/>
+           <TextBox Text="{Binding UpdateRepository, UpdateSourceTrigger=PropertyChanged}" MaxLength="200" AutomationProperties.Name="Репозиторий обновлений"/>
+           <TextBlock x:Name="UpdateStatus" Text="Стабильные Windows-релизы. Установка — с подтверждением." TextWrapping="Wrap" FontSize="12" Margin="0,12,0,12"/>
+           <WrapPanel>
+            <Button x:Name="CheckUpdateButton" Content="Проверить обновления" Click="CheckUpdateClick" Margin="0,0,12,8"/>
+            <Button x:Name="InstallUpdateButton" Content="Установить и перезапустить" Click="InstallUpdateClick" IsEnabled="False" Margin="0,0,0,8"/>
+           </WrapPanel>
+           <Button Content="Сохранить параметры" Command="{Binding SaveSettingsCommand}" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+          </StackPanel>
+         </Border>
+         <TextBlock Text="СИСТЕМА" Style="{StaticResource Section}"/>
+        <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="4" Padding="22">
+         <StackPanel><TextBlock Text="{Binding Permission}" FontSize="15" FontWeight="SemiBold"/>
+          <TextBlock Text="{Binding ModeDescription}" FontSize="12" Foreground="{DynamicResource MutedBrush}" Margin="0,10,0,16"/>
+           <TextBlock Text="Права администратора запрашиваются Windows при запуске EXE." FontSize="12" TextWrapping="Wrap"/>
+         </StackPanel>
+        </Border>
+        <TextBlock Text="Hiddify 6.0.0 / Xray 26.11.9 / sing-box 1.14.9 / Wintun 0.14.1" Style="{StaticResource Mono}" Margin="0,24,0,8"/>
+        <TextBlock Text="VPN не гарантирует анонимность. Kill switch в этой версии отсутствует." FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
+       </StackPanel>
+       </c:SmoothScrollViewer>
+       <!-- PROFILE -->
+       <c:SmoothScrollViewer Style="{StaticResource {x:Type ScrollViewer}}" Visibility="{Binding CurrentPage, Converter={StaticResource PageVisibility}, ConverterParameter=Profile}">
+       <StackPanel MaxWidth="650" HorizontalAlignment="Left">
+        <TextBlock Text="Профиль" AutomationProperties.AutomationId="ProfileHeading" Style="{StaticResource Heading}"/>
+        <TextBlock Text="Введите никнейм, выданный администратором. Серверы загружаются из существующего NOX API." Foreground="{DynamicResource MutedBrush}" FontSize="13" Margin="0,12,0,28"/>
+        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" Padding="26" CornerRadius="4">
+         <StackPanel><TextBlock Text="НИКНЕЙМ" Style="{StaticResource Mono}" Margin="0,0,0,10"/>
+          <TextBox Text="{Binding Nickname, UpdateSourceTrigger=PropertyChanged}" MaxLength="32" AutomationProperties.Name="Никнейм"/>
+          <TextBlock Text="АДРЕС API" Style="{StaticResource Mono}" Margin="0,22,0,10"/>
+          <TextBox Text="{Binding Endpoint, UpdateSourceTrigger=PropertyChanged}" MaxLength="512" AutomationProperties.Name="Адрес API"/>
+          <Button Content="Загрузить серверы  ↗" Command="{Binding OpenProfileCommand}" Style="{StaticResource Primary}" Margin="0,24,0,0" HorizontalContentAlignment="Left"/>
+          <ProgressBar IsIndeterminate="True" Height="2" Margin="0,14,0,0" Foreground="{DynamicResource AccentBrush}"
+           Visibility="{Binding DirectoryBusy, Converter={StaticResource BoolVisibility}}"/>
+         </StackPanel>
+        </Border>
+        <Border Background="{DynamicResource SoftBrush}" Padding="18" Margin="0,18,0,0" CornerRadius="4">
+         <TextBlock Text="Никнейм — не пароль. Любой, кто его знает, может получить конфигурации профиля. Ключ сеанса и конфиги на этом компьютере зашифрованы Windows DPAPI." FontSize="12" Foreground="{DynamicResource MutedBrush}" LineHeight="19"/>
+        </Border>
+        <StackPanel Orientation="Horizontal" Margin="0,20,0,0">
+         <Button Content="Импортировать из буфера" Command="{Binding ImportCommand}" Margin="0,0,12,0"/>
+         <Button Content="Забыть профиль" Command="{Binding LogoutCommand}" Style="{StaticResource Quiet}"/>
+        </StackPanel>
+       </StackPanel>
+       </c:SmoothScrollViewer>
+     </Grid>
+     <Border Background="{DynamicResource BackgroundBrush}" Visibility="{Binding Loading, Converter={StaticResource BoolVisibility}}">
+      <StackPanel Width="220" HorizontalAlignment="Center" VerticalAlignment="Center">
+       <ProgressBar Height="2" IsIndeterminate="True" Foreground="{DynamicResource AccentBrush}"/>
+       <TextBlock Text="Загрузка профилей…" Style="{StaticResource Mono}" HorizontalAlignment="Center" Margin="0,18,0,0"/>
+      </StackPanel>
+     </Border>
+    </Grid>
+    <Border Grid.Row="1" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="3,0,0,0"
+     Background="{DynamicResource SurfaceBrush}" Padding="16,12" Margin="0,16,0,0" Visibility="{Binding HasNotice, Converter={StaticResource BoolVisibility}}">
+     <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="30"/></Grid.ColumnDefinitions>
+      <TextBlock Text="{Binding Notice}" FontSize="12" VerticalAlignment="Center"/>
+      <Button Grid.Column="1" Content="×" Command="{Binding DismissNoticeCommand}" Style="{StaticResource Quiet}" Padding="0" MinHeight="24"/>
+     </Grid>
+    </Border>
+   </Grid>
+  </Grid>
+ </Grid>
+</Window>
